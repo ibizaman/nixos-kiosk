@@ -82,8 +82,11 @@ let
 
     if [ -n "$ssh_authorized_key" ]; then
       echo "Adding SSH authorized key for nixos user"
-      printf '%s\n' "$ssh_authorized_key" > /var/lib/nixos-kiosk/nixos-authorized-keys
-      chmod 644 /var/lib/nixos-kiosk/nixos-authorized-keys
+      # sshd ignores authorized keys files under directories not owned by root
+      # or the target user, so this cannot live in /var/lib/nixos-kiosk.
+      install -d -m 0755 -o root -g root /var/lib/nixos-kiosk-ssh
+      printf '%s\n' "$ssh_authorized_key" > /var/lib/nixos-kiosk-ssh/nixos-authorized-keys
+      chmod 644 /var/lib/nixos-kiosk-ssh/nixos-authorized-keys
     fi
 
     SETTINGS=/var/lib/nixos-kiosk/settings.json

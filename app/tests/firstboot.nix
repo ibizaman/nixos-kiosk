@@ -180,7 +180,7 @@ EOF
 
     with subtest("with_config: ssh_authorized_key written to nixos-authorized-keys"):
         with_config.wait_for_unit("kiosk-firstboot.service")
-        key = with_config.succeed("cat /var/lib/nixos-kiosk/nixos-authorized-keys").strip()
+        key = with_config.succeed("cat /var/lib/nixos-kiosk-ssh/nixos-authorized-keys").strip()
         assert key == "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAITestKeyForNixOSKioskTest testkey", \
             f"authorized key wrong: {key!r}"
 

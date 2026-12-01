@@ -53,13 +53,16 @@ in
         authorizedKeysFiles = [
           "%h/.ssh/authorized_keys"
           "/etc/ssh/authorized_keys.d/%u"
-          "/var/lib/nixos-kiosk/nixos-authorized-keys"
+          "/var/lib/nixos-kiosk-ssh/nixos-authorized-keys"
         ];
       };
 
       systemd.tmpfiles.rules = [
+        # Separate root-owned directory: sshd refuses authorized keys files
+        # under /var/lib/nixos-kiosk, which is owned by kiosk-controller.
+        "d /var/lib/nixos-kiosk-ssh 0755 root root -"
         # Empty authorized_keys file for the nixos user; firstboot may append a key.
-        "f /var/lib/nixos-kiosk/nixos-authorized-keys 0644 root root -"
+        "f /var/lib/nixos-kiosk-ssh/nixos-authorized-keys 0644 root root -"
       ];
 
       users.users.nixos.openssh.authorizedKeys.keys = cfg.sshAuthorizedKeys;
